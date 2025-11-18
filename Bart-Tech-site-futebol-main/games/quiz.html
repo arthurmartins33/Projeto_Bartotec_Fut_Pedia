@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escolha seu Quiz - FutPedia</title>
+  <style>
+    /* Reset básico */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #007bff, #00c6ff);
+      color: #fff;
+    }
+
+    .quiz-container {
+      text-align: center;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      width: 90%;
+      max-width: 500px;
+    }
+
+    .quiz-container h1 {
+      font-size: 2.2rem;
+      margin-bottom: 1.5rem;
+      letter-spacing: 1px;
+    }
+
+    .quiz-btn {
+      display: block;
+      width: 80%;
+      margin: 15px auto;
+      padding: 15px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #007bff;
+      background: #fff;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+
+    .quiz-btn:hover {
+      background: #ffc107;
+      color: #1a1a1a;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .back-btn {
+      display: block;
+      margin-top: 25px;
+      font-size: 0.95rem;
+      color: #fff;
+      text-decoration: underline;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .back-btn:hover {
+      color: #ffc107;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    <h1>Escolha seu Quiz</h1>
+    <a class="quiz-btn" href="memory/memoria.html">Jogo da Memória</a>
+    <a class="quiz-btn" href="players/adivinhe_jogador.html">Adivinhe o Jogador</a>
+   <a class="back-btn" href="../HTML/index.html">Voltar para o Início</a>
+
+  </div>
+
+</body>
+</html>

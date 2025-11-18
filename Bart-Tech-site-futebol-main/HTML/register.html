@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cadastro - FutPedia</title>
+
+  <!-- Ícones FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous">
+
+
+  <!-- CSS (use seu próprio register.module.css adaptado para global) -->
+  <!-- <link rel="stylesheet" href="register.css" /> -->
+  <style>
+    /* Estilos mínimos de exemplo (você pode substituir pelo seu arquivo CSS real) */
+    body { font-family: Arial, sans-serif; background:#f4f4f4; margin:0; padding:20px; }
+    .background { display:flex; justify-content:center; align-items:center; min-height:100vh; }
+    .card { width:380px; background:white; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.1); padding:24px; text-align:center; }
+    .iconContainer .nav-logo { display:flex; justify-content:center; align-items:center; gap:8px; text-decoration:none; color:#111; font-weight:bold; margin-bottom:8px; }
+    .faFutbol { color:#1e88e5; }
+    .subtitle { margin-bottom:16px; color:#555; }
+    .inputGroup { display:flex; align-items:center; border:1px solid #ccc; border-radius:6px; padding:8px; margin-bottom:10px; }
+    .icon { margin-right:8px; color:#666; }
+    input { flex:1; border:none; outline:none; font-size:14px; }
+    .btnCadastrar { width:100%; padding:10px; background:#1e88e5; color:white; font-weight:bold; border:none; border-radius:6px; cursor:pointer; }
+    .mensagem { margin-top:10px; }
+    .loginText { margin-top:16px; }
+    .loginText a { color:#1e88e5; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="background">
+    <div class="card">
+      <div class="iconContainer">
+        <a href="/" class="nav-logo">
+          <i class="fas fa-futbol faFutbol" aria-hidden="true"></i>
+          FutPedia
+        </a>
+      </div>
+
+      <h2>Cadastro</h2>
+      <p class="subtitle">Crie sua conta no FutPedia</p>
+
+      <form id="registerForm">
+        <div class="inputGroup">
+          <i class="fas fa-user icon" aria-hidden="true"></i>
+          <input
+            id="nome"
+            type="text"
+            placeholder="Seu nome completo"
+            required
+          />
+        </div>
+
+        <div class="inputGroup">
+          <i class="fas fa-envelope icon" aria-hidden="true"></i>
+          <input
+            id="email"
+            type="email"
+            placeholder="seu@email.com"
+            required
+          />
+        </div>
+
+        <div class="inputGroup">
+          <i class="fas fa-lock icon" aria-hidden="true"></i>
+          <input
+            id="senha"
+            type="password"
+            placeholder="Senha"
+            required
+          />
+        </div>
+
+        <div class="inputGroup">
+          <i class="fas fa-lock icon" aria-hidden="true"></i>
+          <input
+            id="confirmarSenha"
+            type="password"
+            placeholder="Confirmar Senha"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btnCadastrar">Cadastrar</button>
+      </form>
+
+      <p class="mensagem" id="mensagem" style="display:none;"></p>
+
+      <p class="loginText">
+        Já tem uma conta? <a href="/login">Entre aqui</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // Reimplementa a lógica original do handleSubmit e validação
+    document.getElementById('registerForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const nome = document.getElementById('nome').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const senha = document.getElementById('senha').value;
+      const confirmarSenha = document.getElementById('confirmarSenha').value;
+      const mensagemP = document.getElementById('mensagem');
+
+      mensagemP.style.display = 'none';
+      mensagemP.textContent = '';
+
+      if (senha !== confirmarSenha) {
+        mensagemP.textContent = 'Senhas não coincidem!';
+        mensagemP.style.display = 'block';
+        return;
+      }
+
+      const usuario = { nome, email, senha };
+
+      try {
+        const response = await fetch("http://localhost/Bart-Tech-site-futebol-main/Back-End/register.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(usuario)
+        });
+
+        const data = await response.json();
+
+        mensagemP.textContent = data.message || "Erro desconhecido.";
+        mensagemP.style.display = 'block';
+
+        if (data.status === "sucesso") {
+          document.getElementById('registerForm').reset();
+        }
+
+      } catch (error) {
+        console.error('Erro ao cadastrar:', error);
+        mensagemP.textContent = "❌ Erro de conexão com o servidor.";
+        mensagemP.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

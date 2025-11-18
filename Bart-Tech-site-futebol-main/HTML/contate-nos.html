@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contate-nos - FutPedia</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* Estilo específico para o conteúdo central */
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      background: linear-gradient(135deg, #f5f7fa, #e4ebf5);
+    }
+
+    .contact-card {
+      background: #fff;
+      padding: 50px;
+      border-radius: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .contact-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .contact-card h1 {
+      font-size: 2.2rem;
+      color: #007bff;
+      margin-bottom: 1.5rem;
+    }
+
+    .contact-card p {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      color: #333;
+    }
+
+    .contact-card a {
+      color: #007bff;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .contact-card a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">Fut<span>Pedia</span></a>
+    <nav class="main-nav">
+      <a href="index.html">Início</a>
+      <a href="noticias.html">Notícias</a>
+      <a href="sobre.html">Sobre</a>
+      <a href="../games/quiz.html">Quiz</a>
+      <a href="contate-nos.html" class="active">Contato</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="contact-card">
+    <h1>Contate-nos</h1>
+    <p>📧 <strong>Email:</strong> <a href="mailto:fut.pedia2025@gmail.com">fut.pedia2025@gmail.com</a></p>
+    <p>📸 <strong>Instagram:</strong> <a href="https://www.instagram.com/_fut.pedia" target="_blank">instagram.com/_fut.pedia</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-bottom">
+    © <span id="year"></span> FutPedia — Todos os direitos reservados.
+  </div>
+</footer>
+
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>

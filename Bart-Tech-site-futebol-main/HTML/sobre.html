@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sobre - FutPedia</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* Estilo específico para a página Sobre */
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f5f7fa, #e4ebf5);
+      font-family: 'Poppins', sans-serif;
+      color: #1a1a1a;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+    }
+
+    .about-card {
+      background: #fff;
+      padding: 50px;
+      border-radius: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      max-width: 800px;
+      width: 100%;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .about-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .about-card h1 {
+      font-size: 2.4rem;
+      margin-bottom: 1.2rem;
+      color: var(--primary);
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+    }
+
+    .about-card p {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      color: #333;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    footer {
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER IGUAL AO INDEX E NOTÍCIAS -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../HTML/index.html" class="logo">Fut<span>Pedia</span></a>
+      <nav class="main-nav">
+        <a href="../HTML/index.html">Início</a>
+        <a href="../HTML/noticias.html">Notícias</a>
+        <a href="../HTML/sobre.html" class="active">Sobre</a>
+        <a href="../games/quiz.html">Quiz</a>
+         <a href="../HTML/contate-nos.html">Contato</a>
+      </nav>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO CENTRAL -->
+  <main>
+    <div class="about-card">
+      <h1>Sobre o FutPedia</h1>
+      <p>
+        O <strong>FutPedia</strong> é um portal moderno e interativo dedicado ao mundo do futebol. 
+        Nosso objetivo é reunir notícias, curiosidades e quizzes divertidos para quem vive e respira o esporte mais amado do planeta.
+      </p>
+      <p>
+        Aqui, você encontra análises, estatísticas e jogos interativos para testar seus conhecimentos sobre futebol. 
+        Criado com paixão e tecnologia, o FutPedia é mais do que um site — é uma comunidade para quem ama o jogo.
+      </p>
+    </div>
+  </main>
+
+  <!-- FOOTER IGUAL AO DAS OUTRAS PÁGINAS -->
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      © <span id="year"></span> FutPedia — Todos os direitos reservados.
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

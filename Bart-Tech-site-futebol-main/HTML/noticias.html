@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notícias - FutPedia</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="assets/bola_de_futebol.ico" type="image/x-icon">
+  <style>
+    /* ================= Newsletter Card ================= */
+    .newsletter-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      max-width: 400px;
+      margin-top: 2rem;
+      margin-left: auto;
+      transition: all 0.3s ease;
+    }
+
+    .newsletter-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    }
+
+    .newsletter-card h3 {
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+      color: #007bff;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .newsletter-card form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .newsletter-card input, 
+    .newsletter-card select, 
+    .newsletter-card button {
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      outline: none;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .newsletter-card select {
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .newsletter-card button {
+      background: #007bff;
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .newsletter-card button:hover {
+      background: #ffc107;
+      color: #1a1a1a;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body class="news-page">
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">Fut<span>Pedia</span></a>
+    <nav class="main-nav">
+      <a href="index.html">Início</a>
+      <a href="noticias.html" class="active">Notícias</a>
+      <a href="sobre.html">Sobre</a>
+      <a href="../games/quiz.html">Quiz</a>
+      <a href="contate-nos.html">Contato</a>
+    </nav>
+    <div class="header-actions">
+      <button class="cta">Login</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="content-grid">
+    <div class="main-col">
+      <h2 class="section-title">Notícias</h2>
+      <div id="articles" class="articles-grid"></div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="card newsletter-card">
+        <h3>Assine nossa newsletter</h3>
+        <form class="newsletter">
+          <input type="text" name="nome" placeholder="Nome" required>
+          <input type="email" name="email" placeholder="E-mail" required>
+          <select name="pais" id="pais" required>
+            <option value="">País de origem</option>
+            <option value="Brasil">Brasil</option>
+            <option value="Argentina">Argentina</option>
+            <option value="Portugal">Portugal</option>
+            <option value="Espanha">Espanha</option>
+            <option value="França">França</option>
+            <option value="Inglaterra">Inglaterra</option>
+            <!-- Adicione mais países aqui -->
+          </select>
+          <button type="submit">Subscrever</button>
+        </form>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-about">
+      <h3>FutPedia</h3>
+      <p>O FutPedia é o seu portal completo para acompanhar o mundo do futebol em tempo real.</p>
+    </div>
+    <div class="footer-links">
+      <div>
+        <h4>Conteúdo</h4>
+        <a href="noticias.html" class="active">Notícias</a>
+        <a href="#">Artigos</a>
+        <a href="../games/quiz.html">Quizzes</a>
+      </div>
+      <div>
+        <h4>Sobre</h4>
+        <a href="sobre.html">Sobre o Projeto</a>
+        <a href="contate-nos.html">Contato</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © <span id="year"></span> FutPedia — Todos os direitos reservados.
+  </div>
+</footer>
+
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+<script src="../script.js"></script>
+</body>
+</html>

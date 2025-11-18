@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adivinhe o Jogador</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #0a2a66, #1e90ff);
+      color: #fff;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    h1 {
+      margin-top: 10px;
+      color: #fff;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.4);
+    }
+
+    .game-container {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 30px;
+      width: 90%;
+      max-width: 400px;
+      margin: 20px auto;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      backdrop-filter: blur(8px);
+    }
+
+    img {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #fff;
+      margin-bottom: 15px;
+    }
+
+    input {
+      width: 80%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 16px;
+      margin-bottom: 10px;
+      outline: none;
+      color: #0a2a66;
+    }
+
+    button {
+      background: #fff;
+      color: #0a2a66;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 5px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #1e90ff;
+      color: #fff;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-style: italic;
+      color: #dbe8ff;
+    }
+
+    .result {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .stats {
+      margin-top: 15px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    .stats span {
+      font-weight: bold;
+      color: #ffeb3b;
+    }
+  </style>
+</head>
+<body>
+  <h1>⚽ Adivinhe o Jogador</h1>
+
+  <div class="game-container">
+    <img id="player-img" src="" alt="Jogador">
+    <div>
+      <input type="text" id="guess" placeholder="Digite o nome do jogador">
+    </div>
+    <div>
+      <button onclick="checkAnswer()">Verificar</button>
+      <button onclick="showHint()">Dica</button>
+    </div>
+    <p class="hint" id="hint"></p>
+    <p class="result" id="result"></p>
+
+    <!-- Contadores -->
+    <div class="stats">
+      ⏱️ Tempo: <span id="time">0</span>s |
+      🎯 Tentativas: <span id="attempts">0</span>
+    </div>
+  </div>
+
+  <script>
+    const players = [
+      { name: "Neymar", img: "../players/img/neymar.png", hints: ["Brasileiro e atacante.", "Jogou no Santos e no Barcelona.", "Usa o número 10 na Seleção."] },
+      { name: "Vinicius Junior", img: "../players/img/vinicius.png", hints: ["Brasileiro.", "Atacante rápido do Real Madrid.", "Revelado pelo Flamengo."] },
+      { name: "Rodrygo", img: "../players/img/rodrygo.png", hints: ["Brasileiro.", "Atacante do Real Madrid.", "Fez gol decisivo em semifinal de Champions."] },
+      { name: "Cristiano Ronaldo", img: "../players/img/cristiano.png", hints: ["Português.", "Já jogou no Manchester United e Real Madrid.", "Tem mais de 800 gols na carreira."] },
+      { name: "Messi", img: "../players/img/messi.png", hints: ["Argentino.", "Maior ídolo do Barcelona.", "Camisa 10 e campeão mundial em 2022."] },
+      { name: "Richarlison", img: "../players/img/richarlison.png", hints: ["Brasileiro.", "Apelidado de 'Pombo'.", "Atacante do Tottenham."] },
+      { name: "Bruno Guimaraes", img: "../players/img/brunoguimaraes.png", hints: ["Brasileiro, meio-campista.", "Joga no Newcastle.", "Revelado pelo Athletico-PR."] },
+      { name: "Jude Bellingham", img: "../players/img/bellingham.png", hints: ["Inglês.", "Joga no Real Madrid.", "Camisa 5, meio-campista com muitos gols."] },
+      { name: "Enzo Fernandez", img: "../players/img/enzo.png", hints: ["Argentino.", "Joga no Chelsea.", "Foi revelação na Copa do Mundo 2022."] },
+      { name: "Raphinha", img: "../players/img/raphinha.png", hints: ["Brasileiro.", "Ponta-direita do Barcelona.", "Já jogou no Leeds United."] }
+    ];
+
+    let current = 0;
+    let hintCount = 0;
+    let attempts = 0;
+    let seconds = 0;
+    let timer;
+
+    // Inicia cronômetro
+    function startTimer() {
+      timer = setInterval(() => {
+        seconds++;
+        document.getElementById("time").textContent = seconds;
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timer);
+    }
+
+    function loadPlayer() {
+      const p = players[current];
+      document.getElementById("player-img").src = p.img;
+      document.getElementById("guess").value = "";
+      document.getElementById("hint").textContent = "";
+      document.getElementById("result").textContent = "";
+      hintCount = 0;
+      seconds = 0;
+      document.getElementById("time").textContent = "0";
+      stopTimer();
+      startTimer();
+    }
+
+    function checkAnswer() {
+      const guess = document.getElementById("guess").value.trim().toLowerCase();
+      const correct = players[current].name.toLowerCase();
+      attempts++;
+      document.getElementById("attempts").textContent = attempts;
+
+      if (guess === correct) {
+        document.getElementById("result").textContent = "✅ Acertou!";
+        stopTimer();
+        setTimeout(nextPlayer, 1500);
+      } else {
+        document.getElementById("result").textContent = "❌ Errou! Tente novamente.";
+      }
+    }
+
+    function showHint() {
+      if (hintCount < 3) {
+        document.getElementById("hint").textContent = players[current].hints[hintCount];
+        hintCount++;
+      } else {
+        document.getElementById("hint").textContent = "Sem mais dicas!";
+      }
+    }
+
+    function nextPlayer() {
+      current++;
+      if (current < players.length) {
+        loadPlayer();
+      } else {
+        stopTimer();
+        document.querySelector(".game-container").innerHTML = `
+          <h2>🏆 Fim do jogo!</h2>
+          <p>Você completou todos os jogadores!</p>
+          <p>Tempo total: <strong>${seconds}</strong>s</p>
+          <p>Total de tentativas: <strong>${attempts}</strong></p>
+        `;
+      }
+    }
+
+    loadPlayer();
+  </script>
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Jogo da Memória</title>
+  <style>
+    :root {
+      --blue-1: #0a4db1;
+      --blue-2: #1e90ff;
+      --white: #ffffff;
+      --card-size: 110px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, var(--blue-2), var(--blue-1));
+      color: var(--white);
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 6px 0;
+      font-size: 1.6rem;
+    }
+    p.lead {
+      margin: 4px 0 12px;
+      opacity: 0.95;
+    }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-weight: 600;
+    }
+
+    .board {
+      width: min(760px, 96%);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      perspective: 1000px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      width: 100%;
+      aspect-ratio: 1/1;
+      position: relative;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 400ms;
+    }
+
+    .card.locked {
+      cursor: default;
+    }
+
+    .card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      backface-visibility: hidden;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-back {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+      transform: rotateY(0deg);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .card-back .logo {
+      width: 46%;
+      opacity: 0.95;
+    }
+
+    .card-front {
+      transform: rotateY(180deg);
+      background: var(--white);
+      color: #222;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card img {
+      width: 84%;
+      height: 84%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    button {
+      background: var(--white);
+      color: var(--blue-1);
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .timer {
+      font-size: 1.2rem;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 520px) {
+      :root { --card-size: 82px; }
+      .board { gap: 8px; grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🧠 Jogo da Memória</h1>
+  <p class="lead">Combine os pares — mistura de escudos e rostos</p>
+  <div class="stats">
+    <div class="chip">Tentativas: <span id="tries">0</span></div>
+    <div class="chip">Pares: <span id="matches">0</span>/8</div>
+    <div class="chip">Tempo: <span id="time">00:00</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="board" id="board" aria-live="polite"></section>
+
+  <div class="controls">
+    <button id="restartBtn">🔁 Reiniciar</button>
+    <button id="hintBtn" class="secondary">💡 Mostrar 1 par (dica)</button>
+  </div>
+
+  <p class="footer-note">Dica: clique em duas cartas para tentar encontrar o par. Boa sorte!</p>
+</main>
+
+<script>
+// Imagens (duas de cada) — mistura de jogadores e escudos. Altere conforme seu diretório.
+const items = [
+  { name: "neymar", img: "../memory/img/neymar.png" },
+  { name: "messi", img: "../memory/img/messi.png" },
+  { name: "cristiano", img: "../memory/img/cristiano.png" },
+  { name: "vinicius", img: "../memory/img/vinicius.png" },
+  { name: "crest_barcelona", img: "../memory/img/barcelona.png" },
+  { name: "crest_real", img: "../memory/img/real.png" },
+  { name: "crest_manunited", img: "../memory/img/united.png" },
+  { name: "crest_flamengo", img: "../memory/img/flamengo.png" }
+];
+
+// duplicar e embaralhar
+let deck = shuffleArray([...items, ...items]);
+
+const board = document.getElementById('board');
+const triesEl = document.getElementById('tries');
+const matchesEl = document.getElementById('matches');
+const timeEl = document.getElementById('time');
+const restartBtn = document.getElementById('restartBtn');
+const hintBtn = document.getElementById('hintBtn');
+
+let firstCard = null;
+let secondCard = null;
+let lockBoard = false;
+let tries = 0;
+let matches = 0;
+let hintsUsed = 0;
+let time = 0;
+let timerInterval;
+let startTime;
+
+const maxHints = 2; // número de dicas que o jogador pode usar
+
+// cria as cartas no DOM
+function buildBoard() {
+  board.innerHTML = '';
+  deck.forEach((item, index) => {
+    const card = document.createElement('div');
+    card.classList.add('card');
+    card.dataset.name = item.name;
+    card.dataset.index = index;
+
+    // faces
+    const front = document.createElement('div');
+    front.className = 'card-face card-front';
+    const imgFront = document.createElement('img');
+    imgFront.src = item.img;
+    imgFront.alt = item.name;
+    front.appendChild(imgFront);
+
+    const back = document.createElement('div');
+    back.className = 'card-face card-back';
+    const backInner = document.createElement('div');
+    backInner.style.display = 'flex';
+    backInner.style.flexDirection = 'column';
+    backInner.style.alignItems = 'center';
+    backInner.style.gap = '6px';
+    backInner.innerHTML = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C7.031 2 3 6.031 3 11c0 4.97 4.031 9 9 9s9-4.03 9-9c0-4.969-4.031-9-9-9z" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    back.appendChild(backInner);
+
+    card.appendChild(front);
+    card.appendChild(back);
+
+    // click handler
+    card.addEventListener('click', () => handleCardClick(card));
+    board.appendChild(card);
+  });
+}
+
+// embaralhar (Fisher-Yates)
+function shuffleArray(array) {
+  const a = array.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function handleCardClick(card) {
+  if (lockBoard) return;
+  if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+  flipCard(card);
+
+  if (!firstCard) {
+    firstCard = card;
+    return;
+  }
+
+  secondCard = card;
+  lockBoard = true;
+  tries++;
+  triesEl.textContent = tries;
+
+  checkForMatch();
+}
+
+function flipCard(card) {
+  card.classList.add('flipped');
+}
+
+function unflipCard(a, b) {
+  setTimeout(() => {
+    a.classList.remove('flipped');
+    b.classList.remove('flipped');
+    resetTurn();
+  }, 700);
+}
+
+function lockMatch(a, b) {
+  a.classList.add('matched');
+  b.classList.add('matched');
+  a.style.cursor = 'default';
+  b.style.cursor = 'default';
+  matches++;
+  matchesEl.textContent = matches;
+  resetTurn();
+  if (matches === items.length) {
+    clearInterval(timerInterval);
+    const totalTime = formatTime(time);
+    alert(`🏆 Você ganhou! Tempo: ${totalTime} | Tentativas: ${tries}`);
+    saveRecord(totalTime);
+  }
+}
+
+function checkForMatch() {
+  const nameA = firstCard.dataset.name;
+  const nameB = secondCard.dataset.name;
+  if (nameA === nameB) {
+    lockMatch(firstCard, secondCard);
+  } else {
+    unflipCard(firstCard, secondCard);
+  }
+}
+
+function resetTurn() {
+  [firstCard, secondCard] = [null, null];
+  lockBoard = false;
+}
+
+function restartGame() {
+  tries = 0;
+  matches = 0;
+  time = 0;
+  hintsUsed = 0;
+  deck = shuffleArray([...items, ...items]);
+  buildBoard();
+  clearInterval(timerInterval);
+  timeEl.textContent = '00:00';
+  triesEl.textContent = tries;
+  matchesEl.textContent = matches;
+  startTimer();
+}
+
+function startTimer() {
+  startTime = Date.now();
+  timerInterval = setInterval(() => {
+    time = Math.floor((Date.now() - startTime) / 1000);
+    timeEl.textContent = formatTime(time);
+  }, 1000);
+}
+
+function formatTime(seconds) {
+  const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
+  const remainingSeconds = String(seconds % 60).padStart(2, '0');
+  return `${minutes}:${remainingSeconds}`;
+}
+
+// salvar o recorde de tempo
+function saveRecord(time) {
+  const record = localStorage.getItem('memoryRecord');
+  const currentTime = formatTime(time);
+  if (!record || currentTime < record) {
+    localStorage.setItem('memoryRecord', currentTime);
+    alert(`Novo recorde! Tempo: ${currentTime}`);
+  }
+}
+
+// mostrar dica: vira um par correto por 1.2s
+function showHint() {
+  if (hintsUsed >= maxHints) return alert('Sem mais dicas!');
+  const unmatched = Array.from(board.querySelectorAll('.card')).filter(c => !c.classList.contains('matched'));
+  if (unmatched.length < 2) return;
+  const grouped = {};
+  for (const c of unmatched) {
+    const n = c.dataset.name;
+    if (!grouped[n]) grouped[n] = [];
+    grouped[n].push(c);
+  }
+  const pair = Object.values(grouped).find(g => g.length === 2);
+  if (!pair) return;
+  hintsUsed++;
+  pair[0].classList.add('flipped');
+  pair[1].classList.add('flipped');
+  setTimeout(() => {
+    if (!pair[0].classList.contains('matched')) pair[0].classList.remove('flipped');
+    if (!pair[1].classList.contains('matched')) pair[1].classList.remove('flipped');
+  }, 1200);
+}
+
+// inicialização
+buildBoard();
+restartBtn.addEventListener('click', restartGame);
+hintBtn.addEventListener('click', showHint);
+startTimer();
+</script>
+
+</body>
+</html>

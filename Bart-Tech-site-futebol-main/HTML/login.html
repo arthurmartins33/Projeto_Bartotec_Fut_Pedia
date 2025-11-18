@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login - FutPedia</title>
+
+  <!-- Font Awesome (para o ícone faFutbol e ícones de envelope/lock) -->
+  <script defer src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+  <!-- Aqui você deve incluir seu CSS. Em React você usava login.module.css;
+       no HTML simples, importe o CSS compilado ou copie as regras. -->
+  <!-- Exemplo: <link rel="stylesheet" href="styles/login.css" /> -->
+  <style>
+    /* Coloque aqui regras mínimas enquanto não adiciona seu CSS real.
+       Não alterei a estrutura; apenas deixei isto para evitar que a página quebre. */
+    body { font-family: Arial, Helvetica, sans-serif; background:#f4f4f4; margin:0; padding:20px; }
+    .loginPage { display:flex; align-items:center; justify-content:center; min-height:100vh; }
+    .loginBox { width:360px; background:#fff; padding:24px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.08); }
+    .iconContainer .nav-logo { display:flex; align-items:center; gap:8px; text-decoration:none; color:#222; font-weight:700; }
+    .title { margin:12px 0 4px; }
+    .subtitle { margin:0 0 16px; color:#555; }
+    .form { display:flex; flex-direction:column; gap:8px; }
+    .label { font-size:14px; margin-top:8px; }
+    .inputGroup { display:flex; align-items:center; gap:8px; border:1px solid #ddd; padding:8px; border-radius:6px; }
+    .inputIcon { margin-right:4px; }
+    .input { flex:1; border:0; outline:none; font-size:14px; }
+    .loginButton { margin-top:12px; padding:10px; border:0; border-radius:6px; cursor:pointer; background:#1e88e5; color:white; font-weight:600; }
+    .mensagem { margin-top:8px; }
+    .signupText { margin-top:12px; color:#666; }
+    .signupLink { color:#1e88e5; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="loginPage">
+    <div class="loginBox">
+      <div class="iconContainer">
+        <a href="/" class="nav-logo">
+          <!-- Ícone equivalente ao <FontAwesomeIcon icon={faFutbol} /> -->
+          <i class="fas fa-futbol" aria-hidden="true"></i>
+          FutPedia
+        </a>
+      </div>
+
+      <h2 class="title">Entrar</h2>
+      <p class="subtitle">
+        Entre na sua conta do <strong>FutPedia</strong>
+      </p>
+
+      <form class="form" id="loginForm">
+        <label class="label">Email</label>
+        <div class="inputGroup">
+          <!-- Ícone equivalente ao FaEnvelope -->
+          <i class="fas fa-envelope inputIcon" aria-hidden="true"></i>
+          <input
+            id="email"
+            type="email"
+            placeholder="seu@email.com"
+            class="input"
+            required
+          />
+        </div>
+
+        <label class="label">Senha</label>
+        <div class="inputGroup">
+          <!-- Ícone equivalente ao FaLock -->
+          <i class="fas fa-lock inputIcon" aria-hidden="true"></i>
+          <input
+            id="senha"
+            type="password"
+            placeholder="********"
+            class="input"
+            required
+          />
+        </div>
+
+        <button type="submit" class="loginButton" id="submitBtn">
+          Entrar
+        </button>
+
+        <p class="mensagem" id="mensagem" style="display:none;"></p>
+      </form>
+
+      <p class="signupText">
+        Não tem uma conta?
+        <a href="./register.html" class="signupLink">Cadastre-se</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // Script para reproduzir o comportamento do component React original:
+    // - envia POST em JSON para o mesmo endpoint
+    // - mostra mensagens (✅ / ❌)
+    // - desabilita botão durante o envio
+    // - ao sucesso redireciona para "/"
+    // - simula setUsuario armazenando em localStorage (substitui Context)
+    (function () {
+      const form = document.getElementById('loginForm');
+      const emailInput = document.getElementById('email');
+      const senhaInput = document.getElementById('senha');
+      const mensagemP = document.getElementById('mensagem');
+      const submitBtn = document.getElementById('submitBtn');
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        mensagemP.style.display = 'none';
+        mensagemP.textContent = '';
+        submitBtn.disabled = true;
+        const originalBtnText = submitBtn.textContent;
+        submitBtn.textContent = 'Entrando...';
+
+        try {
+          const response = await fetch(
+            "http://localhost/Bart-Tech-site-futebol-main/Back-End/login.php",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                email: emailInput.value,
+                senha: senhaInput.value
+              }),
+            }
+          );
+
+          // tenta parsear JSON. se falhar, tratamos como erro.
+          const data = await response.json();
+
+          if (data.status === "sucesso") {
+            mensagemP.textContent = "✅ " + (data.mensagem || "");
+            mensagemP.style.display = 'block';
+            // Simula setUsuario do Context atualizando localStorage
+            try {
+              localStorage.setItem('usuario', JSON.stringify(data.dados || {}));
+            } catch (err) {
+              console.warn('Não foi possível salvar usuario no localStorage', err);
+            }
+            // redireciona para home ou dashboard
+            window.location.href = "/";
+          } else {
+            mensagemP.textContent = "❌ " + (data.mensagem || "Erro ao autenticar.");
+            mensagemP.style.display = 'block';
+          }
+        } catch (error) {
+          console.error("Erro no login:", error);
+          mensagemP.textContent = "❌ Erro de conexão com o servidor.";
+          mensagemP.style.display = 'block';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
